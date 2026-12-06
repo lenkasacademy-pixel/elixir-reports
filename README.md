@@ -2,10 +2,10 @@
 
 Client-facing performance reports for Elixir Social's Meta ads (account 1358051173168970).
 
-- `index.html` — **Creative Ledger**, a lifetime creative-wise report snapshotted 29 September 2026, 11:00 am IST.
+- `index.html` — **Creative Ledger**, a lifetime creative-wise report snapshotted 6 December 2026, 8:10 am IST.
   Self-contained: the figures are baked into the file, so it needs no network and no connector.
   Campaign rail, per-ad tables, day-by-day, age bands, and the GST-inclusive billing line.
-  Defaults to the campaigns that are active; a switch shows all nine.
+  Defaults to the campaigns that are active; a switch shows all twelve.
 
 **"The last 10 days"** sits at the top of the all-campaigns view. It rolls `DAILY`
 up across whichever campaigns are in scope and shows spend, impressions, CPM, CTR,
@@ -47,26 +47,99 @@ That split reads `ADAY`, ad-level day rows for the campaigns that are still runn
 by `ANAME`. **`ADAY` has to be refreshed alongside `DAILY`** or the split silently goes stale
 while the charts above it move.
 
-A second live campaign, **India | MBBS Students - influencers** (`120249585873390482`),
-opened on 24 Sep 2026 on its own ₹3,000/day budget alongside the original ₹3,000/day
-campaign. Account spend roughly doubled that day — that is a deliberate second campaign,
-not a budget change on the first. It runs the same three influencer creatives, and so far
-only `Influencer - 11sep` has any real delivery in it.
+**The account was rebuilt between the 29 September snapshot and this one, and the
+report now covers twelve campaigns rather than nine.**
 
-**Budgets were cut on 27 Sep 2026 at 7:36 am** — both campaigns went from ₹3,000/day to
-₹1,000/day (activity log, Power Editor, actor Abhijeet Lenka), so the account cap fell
-from ₹6,000/day to ₹2,000/day. **The first day under the cap was the cheapest normal day
-in a fortnight**: 27 Sep settled at ₹1,939.44 for 64 registrations, ₹30.30 each, against
-₹41.74 on the 26th at three times the spend. **28 Sep is not a fair comparison**: it
-spent only ₹709.48 (31 registrations, ₹22.89 each) because delivery thinned all day and
-all but stopped from 3 pm to 9 pm (₹2.74 across those six hours, hourly breakdown). It
-resumed in the 9 pm hour, right after ₹30,000 was added to the prepaid balance at 9:32 pm
-(activity log, "Money added to balance"). Watch the balance: a stall like that looks
-like a cheap day in the tables. At 7:34 am the influencer ad set `120249585873460482`
-also moved from "Automatically bid for actions" to "Optimize bid for actions" with a
-**₹19.00 bid cap**. Anything from 27 Sep onward is a different regime; do not read it
-against the ₹6,000/day days. `influencer - hasaan` was switched off in the main campaign
-at 9:25 pm on 26 Sep and is now PAUSED in `ADS`.
+`India | MBBS Students - Doctors | App Downloads | signups` (index 5) carried the
+account through October and most of November and closed at **₹4,25,427.74** — 61% of
+everything the account has ever spent — for 40,640 installs and 18,968 registrations
+at **₹22.43 each**, the best cost per registration of any campaign on the account. It
+is now **PAUSED**.
+
+Its budget moved to three new campaigns, all **appended to the end of `CID`** so no
+historical row re-labels itself:
+
+| idx | Campaign | Status | Spend | Regs | ₹/reg | CPM |
+|---|---|---|---|---|---|---|
+| 9 | `Qualified Leads \| Campaign` | **ACTIVE** | ₹1,01,716.79 | 3,290 | ₹30.92 | ₹40.51 |
+| 10 | `Qualified Leads \| cost cap 30` | **ACTIVE** | ₹91,567.01 | 3,685 | **₹24.85** | ₹44.30 |
+| 11 | `Qualified Leads \|instagram reel` | PAUSED | ₹4,053.72 | 32 | ₹126.68 | ₹52.19 |
+
+The cost-cap campaign is buying registrations **20% cheaper** than its sibling on a
+slightly dearer CPM, which means the difference is response, not price. The Instagram
+reel test spent ₹4,053.72 for 32 registrations (₹126.68) and was stopped — five times
+the account average, and the reels never got above a 0.34% CTR.
+
+**Account lifetime is now ₹6,95,325.91** (₹8,20,484.57 with GST) for 59,175 installs
+and 27,010 registrations — **₹25.74 per registration**, ₹11.75 per install. The
+account spend by month: ₹70,797 (Aug), ₹92,624 (Sep), **₹2,68,263 (Oct)**, ₹2,22,061
+(Nov), ₹41,424 (1–6 Dec). October was the peak and the cheapest month at **₹20.16 per
+registration**; the two live campaigns are running at ₹26–29 in December.
+
+## Archived ads disappear from the ad list — pull them explicitly
+
+**This is the trap that bit this refresh.** Four ads have been archived since the last
+snapshot, and an unfiltered ad-level read does not return them:
+
+| Ad | Spend |
+|---|---|
+| `v5 - I am a med student` | ₹54,351.01 |
+| `influencer direct video ad - Rheumatoid Arthritis` | ₹10,460.96 |
+| `influencer - 20oct` | ₹631.34 |
+| `E3-06 My entire AI stack` | ₹107.70 |
+
+Together **₹65,551.01**. Without them the per-ad table fell *exactly* that far short of
+its campaign totals — which is how it was caught. Filter
+`effective_status IN ["ACTIVE","PAUSED","ARCHIVED","DELETED","CAMPAIGN_PAUSED", …]`
+on the ad-level pull, the same lesson `halcyon-reports` learned about archived
+campaigns.
+
+## This time a vanished name was *not* a rename — check, don't assume
+
+The 23 September refresh was burned by a rename that carried another creative's
+history (see below). The opposite happened here, and the activity log is what settles
+it: over the whole period `ads_account_get_activity_logs` (`event_category: "ad"`,
+179 entries) records **zero "Ad name updated" events** — only 112 status changes, 51
+post-review status updates and **16 "Ad created"**.
+
+So `v5 - I am a med student` did not become `E3-08a 3 medical apps to 1`. `v5` was
+archived (`Active → Deleted` in the log) and the eleven `E3-` creatives are genuinely
+new ads created as a batch. **Pull the log before deciding either way** — the
+arithmetic alone would not have told them apart, because both stories balance.
+
+The two real creative swaps of **22 September, 10:24 PM** stay split exactly as the
+previous refresh left them, and the split was re-confirmed arithmetically this time:
+Meta's lifetime for ad object `120249183882150482` (₹1,489.25 / 36,807 impressions /
+235 clicks / 195 link clicks / 97 installs / 33 registrations) equals the frozen
+`v1 - male` row **plus** the published `influencer - hasaan` row on every single
+field. Same for `v4 — Ecg` → `influencer direct video ad — Rheumatoid Arthritis`.
+Post-swap **reach** cannot be derived by subtraction and comes from a ranged pull.
+
+## The live part-day really does move
+
+Concretely, this refresh: 6 December read **₹667.08** on the first account pull and
+**₹799.37** on a later one minutes apart, with registrations moving too. `SNAP_DAY` is
+`2026-12-06` and the page keeps it in its own row, out of every total and every rate
+beside it. Never let it set a headline.
+
+## ADAY is not populated for the two new live campaigns
+
+`ADAY` still holds its historical rows for campaigns 5 and 8 (30 Aug – 29 Sep), and
+all 37 of its `(day, campaign)` pairs reconcile against the refreshed `DAILY` to the
+paisa on spend, impressions, installs **and** registrations. Four of those pairs had
+drifted — Meta settled 22, 28 and 29 September after the last snapshot — and were
+re-pulled at ad level to restore the invariant.
+
+**It was not extended to campaigns 9 and 10.** That is the one part of this refresh
+left undone, and it is deliberate rather than forgotten: it needs roughly 1,000
+ad-day rows across 28 creatives, and the pulls repeatedly ran into the tool's
+200-row cap and output limits. The consequence is contained and not misleading — the
+"Creative by creative, window against window" card returns `""` when it has no
+ad-day rows for a campaign's window, so the two new campaigns simply do not show
+that card. **Everything else about their creatives is current**: `ADS` carries every
+one of their creatives at lifetime, re-sorted, and reconciles to their campaign
+totals. Populate `ADAY` for campaigns 9 and 10 next refresh if the two-window
+creative split is wanted back.
 
 The page carries `noindex, nofollow` so it stays out of search results.
 
