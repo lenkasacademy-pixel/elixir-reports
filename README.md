@@ -2,10 +2,10 @@
 
 Client-facing performance reports for Elixir Social's Meta ads (account 1358051173168970).
 
-- `index.html` — **Creative Ledger**, a lifetime creative-wise report snapshotted 29 September 2026, 11:00 am IST.
+- `index.html` — **Creative Ledger**, a lifetime creative-wise report snapshotted 7 December 2026, 8:20 am IST.
   Self-contained: the figures are baked into the file, so it needs no network and no connector.
   Campaign rail, per-ad tables, day-by-day, age bands, and the GST-inclusive billing line.
-  Defaults to the campaigns that are active; a switch shows all nine.
+  Defaults to the campaigns that are active; a switch shows all twelve.
 
 **"The last 10 days"** sits at the top of the all-campaigns view. It rolls `DAILY`
 up across whichever campaigns are in scope and shows spend, impressions, CPM, CTR,
@@ -47,26 +47,50 @@ That split reads `ADAY`, ad-level day rows for the campaigns that are still runn
 by `ANAME`. **`ADAY` has to be refreshed alongside `DAILY`** or the split silently goes stale
 while the charts above it move.
 
-A second live campaign, **India | MBBS Students - influencers** (`120249585873390482`),
-opened on 24 Sep 2026 on its own ₹3,000/day budget alongside the original ₹3,000/day
-campaign. Account spend roughly doubled that day — that is a deliberate second campaign,
-not a budget change on the first. It runs the same three influencer creatives, and so far
-only `Influencer - 11sep` has any real delivery in it.
+## The account since the September snapshot
 
-**Budgets were cut on 27 Sep 2026 at 7:36 am** — both campaigns went from ₹3,000/day to
-₹1,000/day (activity log, Power Editor, actor Abhijeet Lenka), so the account cap fell
-from ₹6,000/day to ₹2,000/day. **The first day under the cap was the cheapest normal day
-in a fortnight**: 27 Sep settled at ₹1,939.44 for 64 registrations, ₹30.30 each, against
-₹41.74 on the 26th at three times the spend. **28 Sep is not a fair comparison**: it
-spent only ₹709.48 (31 registrations, ₹22.89 each) because delivery thinned all day and
-all but stopped from 3 pm to 9 pm (₹2.74 across those six hours, hourly breakdown). It
-resumed in the 9 pm hour, right after ₹30,000 was added to the prepaid balance at 9:32 pm
-(activity log, "Money added to balance"). Watch the balance: a stall like that looks
-like a cheap day in the tables. At 7:34 am the influencer ad set `120249585873460482`
-also moved from "Automatically bid for actions" to "Optimize bid for actions" with a
-**₹19.00 bid cap**. Anything from 27 Sep onward is a different regime; do not read it
-against the ₹6,000/day days. `influencer - hasaan` was switched off in the main campaign
-at 9:25 pm on 26 Sep and is now PAUSED in `ADS`.
+**This is a different regime from the ₹2,000/day account of late September.** On
+3 Oct 2026 eleven new `E3-*` creatives went live in `India | MBBS Students - Doctors |
+App Downloads | signups` (`120249183882130482`) and daily account spend went from about
+₹1,100 to ₹12,000–₹14,000 from the 4th. That campaign last delivered on 15 Nov and is
+now PAUSED at **₹4,25,427.74** lifetime. `India | MBBS Students - influencers`
+(`120249585873390482`) last delivered on 4 Oct and is PAUSED at ₹7,700.08. The
+₹3,000→₹1,000/day budget cut of 27 Sep and the ₹19.00 bid cap on the influencer ad set
+are history; nothing after 3 Oct should be read against those days.
+
+Three campaigns were added to `CID` on the 7 Dec refresh, **appended at indexes 9, 10
+and 11** so no historical row re-labels itself:
+
+| idx | id | name | first day | status |
+|---|---|---|---|---|
+| 9 | `120250327482630482` | Qualified Leads \| Campaign | 6 Nov | ACTIVE |
+| 10 | `120250636185980482` | Qualified Leads \| cost cap 30 | 23 Nov | ACTIVE |
+| 11 | `120250608611250482` | Qualified Leads \|instagram reel | 21 Nov | PAUSED, ran to 30 Nov |
+
+**14 November billed nothing at all** — the whole account, every campaign, ₹0.00 — yet
+still booked 13 installs and 31 registrations from clicks earned on earlier days. It
+reads as a free day in any per-result table. The "cheapest day" guard already throws it
+out (it carries none of the window's spend); do not quote it anywhere else either.
+
+## Archived ads are not in an ordinary ad listing
+
+**This bit the 7 Dec refresh.** `v5 - I am a med student` had ₹54,351.01 of lifetime
+spend and simply vanished from the ad-level read. It had not been renamed — it was
+**ARCHIVED**, and an unfiltered ad listing silently leaves archived and deleted ads out,
+exactly as `halcyon-reports` found for campaigns. Filter
+`effective_status IN ["ACTIVE","PAUSED","ARCHIVED","DELETED","CAMPAIGN_PAUSED","ADSET_PAUSED", ...]`
+on every ad-level pull, lifetime and daily. Four ads on this account are archived and
+carry ₹55,189.69 between them; without them the `ADS` rows are that much short of `CAMP`
+and the reconciliation fails. The reconciliation is what catches it — it is not optional.
+
+## A swap can also keep its name
+
+On 25 Nov 2026 at 8:12 AM the creative on `AI-04 Reel 4` (`120250608613900482`, campaign
+11) was replaced — `Ad updated`, `old_value ["1655525292780496"] -> new_value
+["1459320393060762"]` — with **no** `Ad name updated` beside it. One ad id, two
+creatives, one name, so the two-row split cannot be used: both halves would be called
+the same thing and `ANAME` would collide. Its row therefore mixes the two creatives and
+the masthead says so. If this ad ever matters, rename one half at Meta first.
 
 The page carries `noindex, nofollow` so it stays out of search results.
 
@@ -107,3 +131,8 @@ actually ran.
 account, PAUSED, and has **never delivered**: Meta returns no spend, impression or
 result fields for it at all. So it is deliberately left out of `CID` and `CAMP`. Add it
 the day it spends, **appended to the end of `CID`** so no historical row re-labels itself.
+
+The same rule is why the three November campaigns went in at indexes 9, 10 and 11 rather
+than in spend order. Ads that have never delivered are left out of `ADS` for the same
+reason the never-delivered campaign is left out of `CAMP`; the two all-zero `Test 4` /
+`Creative 1` rows on campaign 6 are kept only because they were already published.
