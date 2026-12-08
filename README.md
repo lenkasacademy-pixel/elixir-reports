@@ -2,10 +2,10 @@
 
 Client-facing performance reports for Elixir Social's Meta ads (account 1358051173168970).
 
-- `index.html` — **Creative Ledger**, a lifetime creative-wise report snapshotted 29 September 2026, 11:00 am IST.
+- `index.html` — **Creative Ledger**, a lifetime creative-wise report snapshotted 8 December 2026, 9:11 am IST.
   Self-contained: the figures are baked into the file, so it needs no network and no connector.
   Campaign rail, per-ad tables, day-by-day, age bands, and the GST-inclusive billing line.
-  Defaults to the campaigns that are active; a switch shows all nine.
+  Defaults to the campaigns that are active; a switch shows all twelve.
 
 **"The last 10 days"** sits at the top of the all-campaigns view. It rolls `DAILY`
 up across whichever campaigns are in scope and shows spend, impressions, CPM, CTR,
@@ -47,6 +47,16 @@ That split reads `ADAY`, ad-level day rows for the campaigns that are still runn
 by `ANAME`. **`ADAY` has to be refreshed alongside `DAILY`** or the split silently goes stale
 while the charts above it move.
 
+**Where the account is now (8 Dec 2026).** The original campaign
+`India | MBBS Students - Doctors | App Downloads | signups` last spent on 19 Nov and is
+paused; it carries ₹4,25,427.74 of the account's ₹7,11,455.14 lifetime. Three
+**Qualified Leads** campaigns were added and two of them are live:
+`Qualified Leads | Campaign` (`120250327482630482`, from 6 Nov) and
+`Qualified Leads | cost cap 30` (`120250636185980482`, from 23 Nov), with
+`Qualified Leads |instagram reel` (`120250608611250482`) paused after 21&ndash;30 Nov.
+`ADAY` now covers those two live campaigns plus the whole run of campaigns 5 and 8;
+everything below about September is history, kept because the tables still show it.
+
 A second live campaign, **India | MBBS Students - influencers** (`120249585873390482`),
 opened on 24 Sep 2026 on its own ₹3,000/day budget alongside the original ₹3,000/day
 campaign. Account spend roughly doubled that day — that is a deliberate second campaign,
@@ -58,7 +68,7 @@ only `Influencer - 11sep` has any real delivery in it.
 from ₹6,000/day to ₹2,000/day. **The first day under the cap was the cheapest normal day
 in a fortnight**: 27 Sep settled at ₹1,939.44 for 64 registrations, ₹30.30 each, against
 ₹41.74 on the 26th at three times the spend. **28 Sep is not a fair comparison**: it
-spent only ₹709.48 (31 registrations, ₹22.89 each) because delivery thinned all day and
+spent only ₹712.22 (31 registrations, ₹22.98 each) because delivery thinned all day and
 all but stopped from 3 pm to 9 pm (₹2.74 across those six hours, hourly breakdown). It
 resumed in the 9 pm hour, right after ₹30,000 was added to the prepaid balance at 9:32 pm
 (activity log, "Money added to balance"). Watch the balance: a stall like that looks
@@ -97,9 +107,58 @@ split the ad into two rows at the swap date:
 - the retired creative keeps everything up to the day before, status `REPLACED`
 - the new creative starts from the swap day, with its own ranged pull for reach
 
+**The boundary for the 22 Sep 2026 swap is `day < "09-22"` keeps the old name.** Splitting a
+fresh ad-level daily pull on that date reproduces the published `v4 - Ecg`, `v1 - male` and
+`influencer - hasaan` rows to the paisa, which is the check that the boundary is right.
+
 and **append** the new names to `ANAME` while restoring the old names at their
 original indexes — every historical `ADAY` row still points at the creative that
 actually ran.
+
+## A deleted ad still counts — keep it, do not drop it
+
+**This bit the refresh on 8 Dec 2026.** Four ads in
+`India | MBBS Students - Doctors | App Downloads | signups` were deleted at Meta in
+October by Abhijeet Lenka (activity log, `event_category: "ad"`, `new_value: "Deleted"`):
+
+    15 Oct 2026, 7:39 AM   v5 - I am a med student                            120249226764800482
+    15 Oct 2026, 7:39 AM   E3-06 My entire AI stack                           120249711599010482
+    20 Oct 2026, 7:27 AM   influencer direct video ad - Rheumatoid Arthritis  120249212142170482
+    20 Oct 2026, 2:01 PM   influencer - 20oct                                 120249988449500482
+
+**A deleted ad disappears from every list query but keeps its spend in the campaign
+total.** An ad-level read — with or without a `campaign.id` filter — returned 18 ads for
+that campaign summing to ₹3,59,876.73 against a campaign total of ₹4,25,427.74. The
+₹65,551.01 gap was exactly these four.
+
+They are still readable one at a time: pass the ad ids to `object_ids` and they come back
+with `effective_status: "ARCHIVED"` and their full lifetime. Their four lifetimes summed
+to ₹65,551.01 to the paisa, which is how the gap was closed.
+
+So **never reconcile the creative tables against the ad list alone** — reconcile against
+the campaign total, and when it is short, read the activity log for deletions and pull the
+missing ids directly. The four are carried here with status `ARCHIVED`; dropping them
+would leave the creative tables ₹65,551.01 short of the campaign they belong to, and
+would quietly delete three months of a creative's history from a ledger whose whole job
+is to keep it.
+
+Note that two of the four are also swap halves: ad `120249212142170482` is `v4 - Ecg`
+up to 21 Sep and `influencer direct video ad - Rheumatoid Arthritis` from 22 Sep, so the
+retired half keeps status `REPLACED` and only the live half became `ARCHIVED`.
+
+## Where this snapshot does not tie exactly
+
+`CAMP`, `ADS`, `DAILY` and `AGE` agree to ₹0.00 and to the unit on impressions, installs
+and registrations for all twelve campaigns. `ADAY` is the one array that lags: its
+ad-level day rows were read a few minutes before the lifetime reads, and 8 December was
+still accruing, so for the two live campaigns `ADAY` trails `ADS` by ₹43.87 (`Qualified
+Leads | Campaign`) and ₹5.04 (`Qualified Leads | cost cap 30`) — ₹48.91 on an account
+lifetime of ₹7,11,455.14. All of it sits on the 8 December row, which the page shows
+separately as *part day so far* and leaves out of every total and rate, so no published
+figure moves. There is no way to make a live part-day tie exactly without either
+re-reading everything in the same instant, which Meta does not offer, or writing a
+derived number into a client-facing ledger, which is worse. Expect it, and check that it
+stays confined to `SNAP_DAY`.
 
 ## Campaigns not in the report
 
