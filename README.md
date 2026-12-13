@@ -2,10 +2,10 @@
 
 Client-facing performance reports for Elixir Social's Meta ads (account 1358051173168970).
 
-- `index.html` — **Creative Ledger**, a lifetime creative-wise report snapshotted 29 September 2026, 11:00 am IST.
+- `index.html` — **Creative Ledger**, a lifetime creative-wise report snapshotted 13 December 2026, 8:00 am IST.
   Self-contained: the figures are baked into the file, so it needs no network and no connector.
   Campaign rail, per-ad tables, day-by-day, age bands, and the GST-inclusive billing line.
-  Defaults to the campaigns that are active; a switch shows all nine.
+  Defaults to the campaigns that are active; a switch shows all twelve.
 
 **"The last 10 days"** sits at the top of the all-campaigns view. It rolls `DAILY`
 up across whichever campaigns are in scope and shows spend, impressions, CPM, CTR,
@@ -47,26 +47,80 @@ That split reads `ADAY`, ad-level day rows for the campaigns that are still runn
 by `ANAME`. **`ADAY` has to be refreshed alongside `DAILY`** or the split silently goes stale
 while the charts above it move.
 
-A second live campaign, **India | MBBS Students - influencers** (`120249585873390482`),
-opened on 24 Sep 2026 on its own ₹3,000/day budget alongside the original ₹3,000/day
-campaign. Account spend roughly doubled that day — that is a deliberate second campaign,
-not a budget change on the first. It runs the same three influencer creatives, and so far
-only `Influencer - 11sep` has any real delivery in it.
+## Where the account stands at this snapshot (13 Dec 2026)
 
-**Budgets were cut on 27 Sep 2026 at 7:36 am** — both campaigns went from ₹3,000/day to
-₹1,000/day (activity log, Power Editor, actor Abhijeet Lenka), so the account cap fell
-from ₹6,000/day to ₹2,000/day. **The first day under the cap was the cheapest normal day
-in a fortnight**: 27 Sep settled at ₹1,939.44 for 64 registrations, ₹30.30 each, against
-₹41.74 on the 26th at three times the spend. **28 Sep is not a fair comparison**: it
-spent only ₹709.48 (31 registrations, ₹22.89 each) because delivery thinned all day and
-all but stopped from 3 pm to 9 pm (₹2.74 across those six hours, hourly breakdown). It
-resumed in the 9 pm hour, right after ₹30,000 was added to the prepaid balance at 9:32 pm
-(activity log, "Money added to balance"). Watch the balance: a stall like that looks
-like a cheap day in the tables. At 7:34 am the influencer ad set `120249585873460482`
-also moved from "Automatically bid for actions" to "Optimize bid for actions" with a
-**₹19.00 bid cap**. Anything from 27 Sep onward is a different regime; do not read it
-against the ₹6,000/day days. `influencer - hasaan` was switched off in the main campaign
-at 9:25 pm on 26 Sep and is now PAUSED in `ADS`.
+Lifetime spend is **₹7,37,031.68** across **twelve** campaigns, up from ₹1,61,870.20 at the
+29 September snapshot. The shape of the account changed completely in between:
+
+| Campaign | Ran | Spend | Installs | Regs |
+|---|---|---|---|---|
+| `India \| MBBS Students - Doctors \| App Downloads \| signups` (idx 5) | 27 Aug – 19 Nov | ₹4,25,427.74 | 40,640 | 18,968 |
+| `Qualified Leads \| Campaign` (idx 9) | 6 Nov – live | ₹1,31,882.03 | 9,695 | 4,485 |
+| `Qualified Leads \| cost cap 30` (idx 10) | 23 Nov – live | ₹1,03,107.54 | 9,685 | 4,177 |
+| `India \| MBBS Students - influencers` (idx 8) | 24 Sep – 4 Oct | ₹7,700.08 | 386 | 160 |
+| `Qualified Leads \|instagram reel` (idx 11) | 21 – 29 Nov | ₹4,053.72 | 64 | 32 |
+
+The original signups campaign took the account from late August to 19 November and is now
+PAUSED. **Only the two `Qualified Leads` campaigns are still spending**, both on ₹8,000/day.
+`instagram reel` was the one Instagram-placement test: it ran nine days at ₹52.19 CPM and
+₹126.68 a registration — roughly five times the cost per registration of the two feed
+campaigns — and was switched off.
+
+**Three campaign ids were appended to `CID` at indexes 9, 10, 11.** Nothing before index 9
+moved, so every historical `CAMP`, `ADS`, `DAILY`, `AGE` and `ADAY` row still points at the
+campaign it always did.
+
+### September, for reading the older day rows
+
+A second campaign, **India | MBBS Students - influencers** (`120249585873390482`), opened on
+24 Sep 2026 on its own ₹3,000/day budget alongside the original ₹3,000/day campaign, which is
+why account spend roughly doubled that day. **Both budgets were cut on 27 Sep 2026 at 7:36 am**
+to ₹1,000/day each (activity log, Power Editor, actor Abhijeet Lenka), taking the account cap
+from ₹6,000/day to ₹2,000. The 27th, the first day under the cap, settled at ₹1,939.44 for 64
+registrations, ₹30.30 each, against ₹41.74 on the 26th at three times the spend. **28 Sep is
+not a fair comparison**: it spent only ₹709.48 (31 registrations) because delivery thinned all
+day and all but stopped from 3 pm to 9 pm, resuming only after ₹30,000 was added to the prepaid
+balance at 9:32 pm. Watch the balance: a stall like that looks like a cheap day in the tables.
+`influencer - hasaan` was switched off in the main campaign at 9:25 pm on 26 Sep.
+
+### Traps this refresh hit
+
+- **Archived ads vanish by default.** A campaign-5 ad list filtered the usual way came back
+  **₹65,551.01 short** of the campaign lifetime. The missing rows were ARCHIVED: `v5 - I am a
+  med student` (₹54,351.01), `influencer direct video ad - Rheumatoid Arthritis` (₹10,460.96),
+  `influencer - 20oct` (₹631.34) and `E3-06 My entire AI stack` (₹107.70). Always pass
+  `effective_status IN [… "ARCHIVED","DELETED"]` at ad level, or `ADS` silently under-reports.
+- **Ad-level `time_increment` responses paginate silently.** A combined four-campaign pull
+  returned a non-null `next_cursor` and covered two campaigns partially. Pull ad-daily **one
+  campaign at a time** and check `pagination.next_cursor` is null on each.
+- **The ad-daily window must start on the campaign's first day, not its first *busy* day.**
+  `ADAY` had never covered 27–29 Aug for campaign 5, which is why its ad rows sat ₹757.12 under
+  `v2 - Female`'s lifetime. Those three days are now included and the ad rows tie exactly.
+- **No rename or creative swap happened this period.** `v5 - I am a med student` and `v4 - Ecg`
+  dropping out of ad-level reads was ARCHIVED status, not a rename. Confirmed against
+  `ads_account_get_activity_logs` (`event_category: "ad"`, since 28 Sep): 103 entries, all of
+  them status changes or one ad creation — **zero `Ad name updated` and zero `Ad updated`**.
+  `ANAME` keeps its first eight names at their original indexes; 25 new creative names were
+  **appended**.
+
+### The live part-day, and what still does not tie
+
+`SNAP_DAY` is `2026-12-13`, a part day. Ad-level day rows equal campaign day rows **exactly on
+spend, impressions, installs and registrations for every settled day**, including the part day
+this time. Campaign day sums equal the `level: "ad_account"` daily totals to the paisa on both
+spend and impressions for all 136 delivering days, and the twelve campaigns sum to the account
+lifetime exactly (₹7,37,031.68 / 17,801,060 impressions).
+
+Two residuals remain, both on the two still-live campaigns and both Meta's own, caused by the
+part-day moving between calls seconds apart:
+
+- `Qualified Leads | Campaign`: age-band spend sums **₹13.08 over** the campaign lifetime, and
+  its age bands carry 2 more installs and 2 more registrations than the campaign total.
+- `Qualified Leads | cost cap 30`: ad rows sum **₹0.24 under**, age bands **₹0.59 over**.
+
+Everything else balances to ₹0.00. Do not chase these: re-pulling moves the part-day again.
+Verified example from an earlier refresh — an account's part-day moved ₹28.35 between two calls
+minutes apart.
 
 The page carries `noindex, nofollow` so it stays out of search results.
 
