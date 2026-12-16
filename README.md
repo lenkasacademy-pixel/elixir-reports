@@ -2,10 +2,10 @@
 
 Client-facing performance reports for Elixir Social's Meta ads (account 1358051173168970).
 
-- `index.html` — **Creative Ledger**, a lifetime creative-wise report snapshotted 29 September 2026, 11:00 am IST.
+- `index.html` — **Creative Ledger**, a lifetime creative-wise report snapshotted 16 December 2026, 8:00 am IST.
   Self-contained: the figures are baked into the file, so it needs no network and no connector.
   Campaign rail, per-ad tables, day-by-day, age bands, and the GST-inclusive billing line.
-  Defaults to the campaigns that are active; a switch shows all nine.
+  Defaults to the campaigns that are active; a switch shows all twelve.
 
 **"The last 10 days"** sits at the top of the all-campaigns view. It rolls `DAILY`
 up across whichever campaigns are in scope and shows spend, impressions, CPM, CTR,
@@ -73,6 +73,64 @@ The page carries `noindex, nofollow` so it stays out of search results.
 A live version of the same report — one that queries Meta each time it is opened — is kept
 as a private Claude artifact rather than here.
 
+## The November rebuild (snapshot 16 Dec 2026)
+
+The account was rebuilt in November and the September regime described further
+down is now history — read those paragraphs as a record of what happened, not of
+what is running.
+
+`India | MBBS Students - Doctors | App Downloads | signups` (`120249183882130482`,
+old `CID` index 5) carried the account from August and **stopped on 19 November**
+at ₹4,25,427.74 lifetime. `India | MBBS Students - influencers` (index 8) stopped
+on 4 October at ₹7,700.08. Three `Qualified Leads` campaigns were **appended to
+the end of `CID`** as indexes 9, 10 and 11, in the order they first spent:
+
+| Idx | Campaign | Id | First spend | Status |
+|---|---|---|---|---|
+| 9  | `Qualified Leads \| Campaign`       | `120250327482630482` | 6 Nov  | ACTIVE, ₹8,000/day |
+| 10 | `Qualified Leads \|instagram reel`  | `120250608611250482` | 21 Nov | PAUSED (ran 21–30 Nov only) |
+| 11 | `Qualified Leads \| cost cap 30`    | `120250636185980482` | 23 Nov | ACTIVE, ₹8,000/day |
+
+Lifetime cost per registration is now **₹25.66** against ₹43.27 at the September
+snapshot; the last ten settled days ran at ₹24.58. Daily spend is five to ten
+times the September rate, so the daily charts must be read on their own scale.
+
+**`CAMP` must stay in `CID`-index order.** `hDay` resolves a day row's campaign
+name as `CAMP[r[1]][1]` — positionally, not by the row's own id field. Sorting
+`CAMP` by spend silently re-labels every daily row and every part-day card. Only
+`ADS` is sorted (by spend, descending). This was caught by the rendered page
+naming the live part-day's spend against two long-paused campaigns.
+
+## Archived and deleted ADS are omitted from an unfiltered ad listing
+
+**This is the ad-level twin of the archived-campaign trap in `halcyon-reports`.**
+On this refresh an unfiltered ad listing left campaign `120249183882130482`
+**₹65,551.01 short** of its own campaign total — ad rows summed to ₹3,59,876.73
+against ₹4,25,427.74. Nothing in the listing said anything was missing.
+
+The missing spend was in five ARCHIVED ads, `v5 - I am a med student`
+(₹54,351.01) chief among them. Filtering
+`effective_status IN ["ACTIVE","PAUSED","ARCHIVED","DELETED","CAMPAIGN_PAUSED", ...]`
+brings them back and the campaign reconciles to the paisa. **Always pass that
+filter at ad level**, and reconcile ad sums against campaign totals before
+publishing — that check is the only thing that catches it.
+
+A side benefit: the reconciliation also proves the two manual creative-swap
+splits below are still sound. `v5 - I am a med student` and
+`v1 - male ( asking medicos how they study)` are **one ad object**
+(`120249226764800482`), and `v4 - Ecg` and
+`influencer direct video ad - Rheumatoid Arthritis` are **one ad object**
+(`120249212142170482`). The `REPLACED` rows are frozen at their 23 Sep values and
+the live-name row carries the remainder; the builder subtracts the frozen half so
+the pair still sums to what Meta reports for that id.
+
+## Paging: a daily ad-level pull can silently drop rows
+
+A three-campaign ad-level daily pull returned 105 rows **and a
+`pagination.next_cursor`**, dropping six `E3-09` day rows for campaign 5. The
+`ADAY == DAILY` assertion caught it. Pull **one campaign at a time** with
+`limit: 5000` and check `pagination` is absent on every response.
+
 ## A rename can hide a creative swap — check the activity log
 
 **This bit the report on 23 Sep 2026.** Two ads were renamed at Meta and the
@@ -107,3 +165,4 @@ actually ran.
 account, PAUSED, and has **never delivered**: Meta returns no spend, impression or
 result fields for it at all. So it is deliberately left out of `CID` and `CAMP`. Add it
 the day it spends, **appended to the end of `CID`** so no historical row re-labels itself.
+(That is exactly how indexes 9-11 were added in November.)
