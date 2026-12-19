@@ -2,10 +2,10 @@
 
 Client-facing performance reports for Elixir Social's Meta ads (account 1358051173168970).
 
-- `index.html` — **Creative Ledger**, a lifetime creative-wise report snapshotted 29 September 2026, 11:00 am IST.
+- `index.html` — **Creative Ledger**, a lifetime creative-wise report snapshotted 19 December 2026, 8:06 am IST.
   Self-contained: the figures are baked into the file, so it needs no network and no connector.
   Campaign rail, per-ad tables, day-by-day, age bands, and the GST-inclusive billing line.
-  Defaults to the campaigns that are active; a switch shows all nine.
+  Defaults to the campaigns that are active; a switch shows all thirteen.
 
 **"The last 10 days"** sits at the top of the all-campaigns view. It rolls `DAILY`
 up across whichever campaigns are in scope and shows spend, impressions, CPM, CTR,
@@ -47,26 +47,46 @@ That split reads `ADAY`, ad-level day rows for the campaigns that are still runn
 by `ANAME`. **`ADAY` has to be refreshed alongside `DAILY`** or the split silently goes stale
 while the charts above it move.
 
-A second live campaign, **India | MBBS Students - influencers** (`120249585873390482`),
-opened on 24 Sep 2026 on its own ₹3,000/day budget alongside the original ₹3,000/day
-campaign. Account spend roughly doubled that day — that is a deliberate second campaign,
-not a budget change on the first. It runs the same three influencer creatives, and so far
-only `Influencer - 11sep` has any real delivery in it.
+**The account was rebuilt around *Qualified Leads* from 6 November 2026.** The campaign
+that carried most of the account's history, `India | MBBS Students - Doctors | App Downloads |
+signups` (`120249183882130482`), stopped spending on 19 November and closes at
+**Rs 4,25,427.74** - still more than half of everything the account has ever spent. Four
+campaigns have been **appended to the end of `CID`** (indexes 9-12), never inserted:
 
-**Budgets were cut on 27 Sep 2026 at 7:36 am** — both campaigns went from ₹3,000/day to
-₹1,000/day (activity log, Power Editor, actor Abhijeet Lenka), so the account cap fell
-from ₹6,000/day to ₹2,000/day. **The first day under the cap was the cheapest normal day
-in a fortnight**: 27 Sep settled at ₹1,939.44 for 64 registrations, ₹30.30 each, against
-₹41.74 on the 26th at three times the spend. **28 Sep is not a fair comparison**: it
-spent only ₹709.48 (31 registrations, ₹22.89 each) because delivery thinned all day and
-all but stopped from 3 pm to 9 pm (₹2.74 across those six hours, hourly breakdown). It
-resumed in the 9 pm hour, right after ₹30,000 was added to the prepaid balance at 9:32 pm
-(activity log, "Money added to balance"). Watch the balance: a stall like that looks
-like a cheap day in the tables. At 7:34 am the influencer ad set `120249585873460482`
-also moved from "Automatically bid for actions" to "Optimize bid for actions" with a
-**₹19.00 bid cap**. Anything from 27 Sep onward is a different regime; do not read it
-against the ₹6,000/day days. `influencer - hasaan` was switched off in the main campaign
-at 9:25 pm on 26 Sep and is now PAUSED in `ADS`.
+| idx | Campaign | Status | Lifetime spend |
+|---|---|---|---|
+| 9 | `Qualified Leads | Campaign` (`120250327482630482`) | ACTIVE | Rs 1,45,828.92 |
+| 10 | `Qualified Leads | cost cap 30` (`120250636185980482`) | PAUSED | Rs 1,05,408.21 |
+| 11 | `Qualified Leads |instagram reel` (`120250608611250482`) | PAUSED | Rs 4,053.72 |
+| 12 | `New camp - with faceless and ai videos` (`120251043908940482`) | ACTIVE | Rs 7,162.68 |
+
+`India | MBBS Students - influencers` (index 8) stopped on 4 October at Rs 7,700.08.
+The live campaigns are now **index 9 and index 12**, and `ADAY` tracks those two.
+
+**The September regime is history.** The Rs 3,000/day budgets, the 27 Sep cut to Rs 1,000/day
+and the prepaid-balance stall on the 28th all belong to the signups campaign, which is now
+paused. Do not read anything from October onward against those days.
+
+## Archived ads are left out of an ad listing - include them
+
+**This bit the report on 19 Dec 2026.** Four ads on the signups campaign are **ARCHIVED**
+rather than paused, and an ordinary ad-level read silently omits them. The ad rows came back
+**Rs 65,551.01 short** of the campaign total, and the missing names looked exactly like the
+rename trap below:
+
+| Ad | Status | Lifetime spend |
+|---|---|---|
+| `v5 - I am a med student` | ARCHIVED | Rs 54,351.01 |
+| `influencer direct video ad - Rheumatoid Arthritis` | ARCHIVED | Rs 10,460.96 |
+| `influencer - 20oct` | ARCHIVED | Rs 631.34 |
+| `E3-06 My entire AI stack` | ARCHIVED | Rs 107.70 |
+
+It was **not** a rename and **not** a creative swap - just archiving. Filter
+`effective_status IN ["ACTIVE","PAUSED","ARCHIVED","DELETED","CAMPAIGN_PAUSED","ADSET_PAUSED",...]`
+on every ad-level read, the same rule `halcyon-reports` already applies at campaign level.
+With them included the ad rows add back to Rs 4,25,427.74 exactly.
+
+**The reconciliation is what catches this.** Reach is the only field excluded from it.
 
 The page carries `noindex, nofollow` so it stays out of search results.
 
