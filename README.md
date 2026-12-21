@@ -2,10 +2,10 @@
 
 Client-facing performance reports for Elixir Social's Meta ads (account 1358051173168970).
 
-- `index.html` — **Creative Ledger**, a lifetime creative-wise report snapshotted 29 September 2026, 11:00 am IST.
+- `index.html` — **Creative Ledger**, a lifetime creative-wise report snapshotted 21 December 2026, 8:00 am IST.
   Self-contained: the figures are baked into the file, so it needs no network and no connector.
   Campaign rail, per-ad tables, day-by-day, age bands, and the GST-inclusive billing line.
-  Defaults to the campaigns that are active; a switch shows all nine.
+  Defaults to the campaigns that are active; a switch shows all fifteen.
 
 **"The last 10 days"** sits at the top of the all-campaigns view. It rolls `DAILY`
 up across whichever campaigns are in scope and shows spend, impressions, CPM, CTR,
@@ -72,6 +72,59 @@ The page carries `noindex, nofollow` so it stays out of search results.
 
 A live version of the same report — one that queries Meta each time it is opened — is kept
 as a private Claude artifact rather than here.
+
+## State at the 21 December 2026 refresh
+
+The account was rebuilt around a new set of **Qualified Leads** campaigns, and
+`CID` grew from nine entries to fifteen (all six appended to the end, in order of
+first spend, so no historical row re-labelled itself):
+
+| Campaign | id | Ran | Lifetime |
+|---|---|---|---|
+| `Qualified Leads \| Campaign` | `120250327482630482` | from 6 Nov, **ACTIVE** | ₹1,51,182.71 |
+| `Qualified Leads \|instagram reel` | `120250608611250482` | 21–29 Nov, paused | ₹4,053.72 |
+| `Qualified Leads \| cost cap 30` | `120250636185980482` | 23 Nov–17 Dec, paused | ₹1,05,408.21 |
+| `New camp - with faceless and ai videos` | `120251043908940482` | from 17 Dec, **ACTIVE** | ₹23,757.97 |
+| `Volume \| Low-cost countries \| Qualified Leads` | `120251077513250482` | from 19 Dec, **ACTIVE** | ₹548.22 |
+| `iOS \| Worldwide \| Qualified Leads` | `120251077572840482` | from 19 Dec, **ACTIVE** | ₹5,816.76 |
+
+`India | MBBS Students - Doctors | App Downloads | signups` last spent on
+**15 November** and is PAUSED at ₹4,25,427.74; `India | MBBS Students - influencers`
+stopped on **3 October** at ₹7,700.08. Registrations are much cheaper under the new
+creatives: ₹23.27 across the nine settled days to 20 December, against ₹30.30 at the
+September budget cut.
+
+**14 November was a dark day account-wide** — the account-level daily pull returns no
+row for it at all, yet several campaigns booked installs and registrations against it
+from earlier clicks. Those are carried as explicit zero-spend rows; do not read that
+day's cost per registration as a record.
+
+## Archived ads are not returned by a default ad listing
+
+**This bit the 21 December refresh.** An unfiltered `level: "ad"` pull summed to
+₹3,59,876.73 against the ₹4,25,427.74 that `India | MBBS Students - Doctors` reports —
+₹65,551.01 and 1,141,209 impressions missing. The gap was three **ARCHIVED** ads,
+`v5 - I am a med student`, `influencer direct video ad - Rheumatoid Arthritis` and
+`influencer - 20oct`, plus `E3-06 My entire AI stack`. Filter
+`effective_status IN ["ACTIVE","PAUSED","ARCHIVED","DELETED","CAMPAIGN_PAUSED","ADSET_PAUSED", ...]`
+on every ad-level pull — with them included, ad rows equal campaign totals to the paisa
+on all fifteen campaigns. Same trap as `halcyon-reports` has for campaigns.
+
+Do **not** combine that filter with a `campaign.id` filter in the same call: together
+they silently returned only 10 of the 25 ads on the two campaigns asked for. Fetch
+ad-level day rows by `object_ids` instead.
+
+## Reconciling a refresh with four live campaigns
+
+`DAILY` and `ADAY` are both taken from the ad-level daily pull, so
+`sum(ADAY) == DAILY` holds per campaign per day across the whole refreshed window,
+and `CAMP` is the sum of each campaign's own `DAILY` rows (reach excepted — that is
+Meta's own de-duplicated figure). `ADS` and `AGE` come from separate lifetime calls
+made minutes earlier, so on a **live** campaign they trail `CAMP` slightly while the
+part-day keeps growing: at this refresh `ADS` was ₹0.27–₹28.97 short on the four live
+campaigns (₹59.06 in total, on ₹7,88,755.98) and `AGE` ₹0–₹8.36. Every paused campaign
+matched to the paisa. Anything bigger than that, or any gap on a paused campaign, is a
+real error.
 
 ## A rename can hide a creative swap — check the activity log
 
