@@ -2,10 +2,10 @@
 
 Client-facing performance reports for Elixir Social's Meta ads (account 1358051173168970).
 
-- `index.html` — **Creative Ledger**, a lifetime creative-wise report snapshotted 29 September 2026, 11:00 am IST.
+- `index.html` — **Creative Ledger**, a lifetime creative-wise report snapshotted 22 December 2026, 8:10 am IST.
   Self-contained: the figures are baked into the file, so it needs no network and no connector.
   Campaign rail, per-ad tables, day-by-day, age bands, and the GST-inclusive billing line.
-  Defaults to the campaigns that are active; a switch shows all nine.
+  Defaults to the campaigns that are active; a switch shows all fifteen.
 
 **"The last 10 days"** sits at the top of the all-campaigns view. It rolls `DAILY`
 up across whichever campaigns are in scope and shows spend, impressions, CPM, CTR,
@@ -32,8 +32,8 @@ Two more rules, both about not letting a bad day set a number:
   near-dead day still books registrations earned by the days before it, so its cost
   per registration is both meaningless and unbeatable. Only days carrying at least
   half the window's average settled spend are eligible. Before this guard the
-  footnote named 21 Sep at Rs 17.88 — a suppressed-delivery day that took Rs 733 on
-  13,898 impressions against the Rs 3,000-4,000 either side of it — which is not a
+  footnote named 21 Sep at ₹17.88 — a suppressed-delivery day that took ₹733 on
+  13,898 impressions against the ₹3,000-4,000 either side of it — which is not a
   bar any normal day can clear.
 
 **"Why the cost per registration moved"** sits on each campaign. Cost per registration is
@@ -46,6 +46,76 @@ problem, *response fading* is the one a new creative fixes.
 That split reads `ADAY`, ad-level day rows for the campaigns that are still running, indexed
 by `ANAME`. **`ADAY` has to be refreshed alongside `DAILY`** or the split silently goes stale
 while the charts above it move.
+
+## Where the account stands on 22 December 2026
+
+Lifetime spend is **₹8,05,274.43** across 145 delivering days (31 Jul - 22 Dec),
+against ₹1,61,870.20 at the September snapshot. Two structural changes:
+
+- **`India | MBBS Students - Doctors | App Downloads | signups` kept running to 19 Nov**
+  and closed at **₹4,25,427.74** - nearly five times its September figure. It is now
+  PAUSED. Its biggest creative by a distance is `E3-08a 3 medical apps to 1`
+  (₹1,26,819.57).
+- **Six new campaigns opened** and were appended to `CID` at indexes 9-14, so no
+  historical row re-labels itself:
+
+| idx | Campaign | Status | Spend |
+|---|---|---|---|
+| 9 | Qualified Leads \| Campaign | ACTIVE | ₹1,54,205.60 |
+| 10 | Qualified Leads \| cost cap 30 | PAUSED | ₹1,05,408.21 |
+| 11 | Qualified Leads \|instagram reel | PAUSED | ₹4,053.72 |
+| 12 | New camp - with faceless and ai videos | ACTIVE | ₹31,990.48 |
+| 13 | iOS \| Worldwide \| Qualified Leads | ACTIVE | ₹10,783.27 |
+| 14 | Volume \| Low-cost countries \| Qualified Leads | ACTIVE | ₹844.76 |
+
+**Four campaigns are live**, so `ADAY` now covers 9, 12, 13 and 14. The single
+best-performing creative on the account at volume is `influencer3 nov`
+(₹1,23,956.93 in campaign 9).
+
+**`India | Influencer Videos | App Registrations` still has no delivery of any kind**
+and so is still deliberately absent from `CID` and `CAMP`.
+
+## The 22 September creative swap is still live in Meta's data - do not let it merge
+
+This refresh hit the documented trap again. Two names present in the published `ADS`
+had **disappeared** from the ad-level read, and their history had reappeared under the
+ads that replaced them on the same ad ids:
+
+- `v4 - Ecg` (₹10,361.32, **837 installs, 313 registrations**) now reports under
+  `influencer direct video ad - Rheumatoid Arthritis`, whose own lifetime is only
+  **₹99.64 with no installs and no registrations**.
+- `v1 - male ( asking medicos how they study)` (₹1,076.22, 88 installs, 29 regs) now
+  reports under `influencer - hasaan`, whose own lifetime is **₹413.03**.
+
+The split is preserved by subtracting the retired creative's published lifetime from
+the host ad's current Meta total. The arithmetic confirms the boundary exactly:
+`influencer - hasaan`'s day rows from 22 Sep onward sum to **₹413.03**, to the paisa,
+which is its published lifetime. The retired rows keep status `REPLACED`.
+
+**Reach cannot be split this way** - Meta de-duplicates it, so subtraction is
+meaningless. The host ads keep their published reach; their delivery since the swap is
+₹99.64 and ₹0.00, so the figure has barely moved.
+
+Re-run this check every refresh: diff the published `ADS` names against the ad-level
+read. **A name that vanishes is the signal**, and it will keep firing for as long as
+these two ad ids exist.
+
+## What reconciled, and the one tolerance
+
+- Campaign sums equal the `level: "ad_account"` daily totals on **spend, impressions,
+  installs and registrations for all 145 days** - ₹8,05,274.43 and 1,92,21,698
+  impressions on both sides.
+- `CAMP` equals the sum of its `DAILY` rows exactly for all 15 campaigns, and the sum of
+  its `ADS` rows exactly for the 11 paused ones.
+- `ADAY` equals `DAILY` per campaign per day exactly up to and including **20 Dec**.
+
+**The tolerance:** on 21 Dec, `ADAY` and `DAILY` differ by **₹0.14** (campaign 12) and
+**₹0.09** (campaign 14), with installs and registrations exact. 21 Dec is inside Meta's
+~48-hour revision window and the two pulls were minutes apart. The old rule of thumb -
+"only the part-day may differ" - is too strict: **expect paisa-level drift on the last
+two days, not just the last one.** This run saw it directly, with the account's own
+lifetime total moving **₹13.17** between two calls a few minutes apart. Anything
+beyond a few rupees on a settled day is still a real error.
 
 A second live campaign, **India | MBBS Students - influencers** (`120249585873390482`),
 opened on 24 Sep 2026 on its own ₹3,000/day budget alongside the original ₹3,000/day
@@ -100,6 +170,14 @@ split the ad into two rows at the swap date:
 and **append** the new names to `ANAME` while restoring the old names at their
 original indexes — every historical `ADAY` row still points at the creative that
 actually ran.
+
+**`ADAY` is scoped to the campaigns that are still running.** When the live set changes,
+its rows change with it. On the 22 Dec refresh campaigns 5 and 8 went paused and their
+carried-forward rows no longer reconciled against the refreshed `DAILY` — they had been
+captured while 29 Sep was still a part-day, so 29 Sep was short by ₹541.09 on campaign 5
+alone. Rather than publish stale rows they were dropped, and `ADAY` now holds only
+campaigns 9, 12, 13 and 14. **`ANAME` keeps every one of its original entries at its
+original index regardless**, so nothing re-labels; it grew from 8 names to 26.
 
 ## Campaigns not in the report
 
