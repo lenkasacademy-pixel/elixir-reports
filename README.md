@@ -2,10 +2,48 @@
 
 Client-facing performance reports for Elixir Social's Meta ads (account 1358051173168970).
 
-- `index.html` — **Creative Ledger**, a lifetime creative-wise report snapshotted 29 September 2026, 11:00 am IST.
+- `index.html` — **Creative Ledger**, a lifetime creative-wise report snapshotted 23 December 2026, 8:00 am IST.
   Self-contained: the figures are baked into the file, so it needs no network and no connector.
   Campaign rail, per-ad tables, day-by-day, age bands, and the GST-inclusive billing line.
-  Defaults to the campaigns that are active; a switch shows all nine.
+  Defaults to the campaigns that are active; a switch shows all fifteen.
+
+## Where the account stands at this snapshot
+
+Lifetime **₹8,18,524.59** for **70,857 installs and 32,453 registrations** —
+**₹25.22 a registration** over the account's whole life, and ₹9,65,859 billed with
+GST. Fifteen campaigns have delivered; four were still spending when this was taken.
+(Meta's own account-level lifetime figure read ₹8,18,466.00 a few minutes earlier in
+the same refresh — the difference is 23 December still settling.)
+
+**The account has been rebuilt since September.** Every `India | …` campaign is now
+paused. The largest of them, `India | MBBS Students - Doctors | App Downloads |
+signups` (`120249183882130482`), ran on to **19 November** and closed at
+**₹4,25,428 for 18,968 registrations** — still the biggest single campaign on the
+account, and nearly five times the ₹89,452 it showed in September.
+
+Six campaigns have been added and are appended to `CID` at indexes 9–14:
+
+| idx | Campaign | Status | Spend | Regs |
+|---|---|---|---|---|
+| 9 | `Qualified Leads \| Campaign` | ACTIVE | ₹1,58,153 | 5,515 |
+| 11 | `Qualified Leads \| cost cap 30` | PAUSED | ₹1,05,408 | 4,268 |
+| 12 | `New camp - with faceless and ai videos` | ACTIVE | ₹37,500 | 1,485 |
+| 14 | `iOS \| Worldwide \| Qualified Leads` | ACTIVE | ₹14,515 | 1,105 |
+| 10 | `Qualified Leads \|instagram reel` | PAUSED | ₹4,054 | 32 |
+| 13 | `Volume \| Low-cost countries \| Qualified Leads` | ACTIVE | ₹906 | 45 |
+
+The *Qualified Leads* generation opened on 6 November; the December wave
+(`New camp`, `iOS | Worldwide`, `Volume | Low-cost`) opened on the 17th and 19th.
+`iOS | Worldwide` is worth watching: **1,105 registrations from 1,484 installs**, a
+74% install→registration rate against the account's 46%.
+
+**Four live campaigns means four part-days.** `CAMP`, `ADS` and `AGE` are lifetime
+(`date_preset: "maximum"`) and each is a separate reading. On the campaigns that
+have stopped they agree to the paisa. On the four still delivering they can differ
+by up to **₹40**, because the readings were taken minutes apart while 23 December
+was still settling — the account's own figure for that day moved while this refresh
+was running. `CAMP` is built from the `DAILY` rows so that `CAMP == DAILY` exactly;
+treat `ADS` and `AGE` as the same money read a few minutes later.
 
 **"The last 10 days"** sits at the top of the all-campaigns view. It rolls `DAILY`
 up across whichever campaigns are in scope and shows spend, impressions, CPM, CTR,
@@ -47,26 +85,14 @@ That split reads `ADAY`, ad-level day rows for the campaigns that are still runn
 by `ANAME`. **`ADAY` has to be refreshed alongside `DAILY`** or the split silently goes stale
 while the charts above it move.
 
-A second live campaign, **India | MBBS Students - influencers** (`120249585873390482`),
-opened on 24 Sep 2026 on its own ₹3,000/day budget alongside the original ₹3,000/day
-campaign. Account spend roughly doubled that day — that is a deliberate second campaign,
-not a budget change on the first. It runs the same three influencer creatives, and so far
-only `Influencer - 11sep` has any real delivery in it.
+**India | MBBS Students - influencers** (`120249585873390482`) stopped on 4 Oct 2026
+and closed at ₹7,700.08 for 160 registrations. It is PAUSED.
 
-**Budgets were cut on 27 Sep 2026 at 7:36 am** — both campaigns went from ₹3,000/day to
-₹1,000/day (activity log, Power Editor, actor Abhijeet Lenka), so the account cap fell
-from ₹6,000/day to ₹2,000/day. **The first day under the cap was the cheapest normal day
-in a fortnight**: 27 Sep settled at ₹1,939.44 for 64 registrations, ₹30.30 each, against
-₹41.74 on the 26th at three times the spend. **28 Sep is not a fair comparison**: it
-spent only ₹709.48 (31 registrations, ₹22.89 each) because delivery thinned all day and
-all but stopped from 3 pm to 9 pm (₹2.74 across those six hours, hourly breakdown). It
-resumed in the 9 pm hour, right after ₹30,000 was added to the prepaid balance at 9:32 pm
-(activity log, "Money added to balance"). Watch the balance: a stall like that looks
-like a cheap day in the tables. At 7:34 am the influencer ad set `120249585873460482`
-also moved from "Automatically bid for actions" to "Optimize bid for actions" with a
-**₹19.00 bid cap**. Anything from 27 Sep onward is a different regime; do not read it
-against the ₹6,000/day days. `influencer - hasaan` was switched off in the main campaign
-at 9:25 pm on 26 Sep and is now PAUSED in `ADS`.
+**The September budget story is over.** The ₹3,000→₹1,000 cut of 27 Sep and the
+prepaid-balance stall of the 28th are in git history; neither constrains the account
+now. Daily account spend has run between ₹1,500 and ₹16,600 since, and the last four
+days (19–22 Dec) are the heaviest the account has ever had — ₹10,892, ₹15,468,
+₹16,586 and ₹14,885 — all of it behind the December campaigns.
 
 The page carries `noindex, nofollow` so it stays out of search results.
 
@@ -104,6 +130,18 @@ actually ran.
 ## Campaigns not in the report
 
 `India | Influencer Videos | App Registrations` (`120249585723440482`) is on the
-account, PAUSED, and has **never delivered**: Meta returns no spend, impression or
+account, PAUSED, and has **still never delivered**: Meta returns no spend, impression or
 result fields for it at all. So it is deliberately left out of `CID` and `CAMP`. Add it
 the day it spends, **appended to the end of `CID`** so no historical row re-labels itself.
+
+## `ADAY` carries only the live campaigns' recent window
+
+`ADAY` used to hold ad-level day rows back to 30 August for campaigns 5 and 8. Both are
+now dead, and `windows()` only ever reads **the last 8 settled days** of a campaign, so
+those rows could never render again. This refresh replaces them with **12–23 December for
+the four campaigns still running** (indexes 9, 12, 13, 14) — 158 rows instead of a growing
+tail. Keep it that way: when a campaign stops, its `ADAY` rows can go with it.
+
+`ADAY` reconciles against `DAILY` per campaign per settled day on spend, installs **and**
+registrations. On 23 December, the part-day, spend differs by a few rupees between the two
+readings while installs and registrations still agree exactly.
