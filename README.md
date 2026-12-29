@@ -2,10 +2,10 @@
 
 Client-facing performance reports for Elixir Social's Meta ads (account 1358051173168970).
 
-- `index.html` — **Creative Ledger**, a lifetime creative-wise report snapshotted 29 September 2026, 11:00 am IST.
+- `index.html` — **Creative Ledger**, a lifetime creative-wise report snapshotted 29 December 2026, 8:00 am IST.
   Self-contained: the figures are baked into the file, so it needs no network and no connector.
   Campaign rail, per-ad tables, day-by-day, age bands, and the GST-inclusive billing line.
-  Defaults to the campaigns that are active; a switch shows all nine.
+  Defaults to the campaigns that are active; a switch shows all fifteen.
 
 **"The last 10 days"** sits at the top of the all-campaigns view. It rolls `DAILY`
 up across whichever campaigns are in scope and shows spend, impressions, CPM, CTR,
@@ -72,6 +72,83 @@ The page carries `noindex, nofollow` so it stays out of search results.
 
 A live version of the same report — one that queries Meta each time it is opened — is kept
 as a private Claude artifact rather than here.
+
+## Refresh of 29 December 2026
+
+The account was restructured through October-December and lifetime spend went
+**Rs 1,61,870.20 -> Rs 9,28,351.96**. Every September campaign is now paused and
+**six campaigns have been appended to `CID`** (indexes 9-14, in first-spend order,
+so no historical row re-labels itself):
+
+| # | Campaign | Status | Spend | Regs | Cost/reg |
+|---|---|---|---|---|---|
+| 9 | `Qualified Leads \| Campaign` | ACTIVE | Rs 2,02,152.89 | 7,487 | Rs 27.00 |
+| 10 | `Qualified Leads \|instagram reel` | PAUSED | Rs 4,053.72 | 32 | Rs 126.68 |
+| 11 | `Qualified Leads \| cost cap 30` | PAUSED | Rs 1,05,408.21 | 4,268 | Rs 24.70 |
+| 12 | `New camp - with faceless and ai videos` | ACTIVE | Rs 74,546.12 | 3,021 | Rs 24.68 |
+| 13 | `Volume \| Low-cost countries \| Qualified Leads` | ACTIVE | Rs 1,311.44 | 65 | Rs 20.18 |
+| 14 | `iOS \| Worldwide \| Qualified Leads` | ACTIVE | Rs 42,891.19 | 2,880 | **Rs 14.89** |
+
+`India | MBBS Students - Doctors | App Downloads | signups` kept running to
+**19 November** and closed at **Rs 4,25,427.74 for 18,968 registrations (Rs 22.43)** -
+still the largest campaign on the account. `iOS | Worldwide | Qualified Leads` is the
+cheapest line anyone has run here at **Rs 14.89 a registration**, and it has only ten
+settled days behind it.
+
+### Archived ads are left out of an ordinary ad listing - pull them in deliberately
+
+**This is the trap that bit this refresh.** The ad-level listing came back
+**Rs 65,551.01 short** of `India | MBBS Students - Doctors`'s campaign total, and
+`v5 - I am a med student` - the biggest creative the Creative Ledger has ever carried -
+had simply vanished from it. It was not renamed: `ads_account_get_activity_logs`
+(`event_category: "ad"`) records **no `Ad name updated` event at all** since 28 Sep.
+
+Four ads had been **ARCHIVED**, and archived ads are omitted from an unfiltered ad
+listing exactly as archived *campaigns* are on `halcyon-reports`. Re-pulled with
+`effective_status IN [..., "ARCHIVED", "DELETED"]` they come back and close the gap
+**to the paisa**:
+
+| Archived ad | Spend |
+|---|---|
+| `v5 - I am a med student` | Rs 54,351.01 |
+| `influencer direct video ad - Rheumatoid Arthritis` | Rs 10,460.96 |
+| `influencer - 20oct` | Rs 631.34 |
+| `E3-06 My entire AI stack` | Rs 107.70 |
+| **total** | **Rs 65,551.01** |
+
+**Always list ads with ARCHIVED and DELETED included.** Without it a Creative Ledger
+silently loses its best creative and still balances against nothing.
+
+The two 22 September creative swaps are preserved exactly as published: `v4 - Ecg` and
+`v1 - male` keep their frozen pre-swap rows, and the live row carries the ad object's
+total **minus** that frozen row, so nothing is double-counted. That arithmetic also
+confirms the original finding - the Rheumatoid Arthritis creative has produced
+**0 installs and 0 registrations** of the ad object's 837 and 313.
+
+### What changed in the arrays
+
+- `CID` / `ANAME` - appended only; every existing index is unchanged (asserted).
+- `CAMP` is built from `ADS`, and `DAILY` is reconciled to it, so **CAMP == ADS ==
+  sum(DAILY) = Rs 9,28,351.96 exactly** on spend, impressions, clicks, installs and
+  registrations.
+- `AGE` is a separate pull and drifts **Rs 10.97-12.17** on the three campaigns that
+  were still spending during the run - the part-day moving between two reads. Every
+  paused campaign matches to Rs 0.00.
+- **`ADAY` now covers the four live campaigns only** (20-29 Dec), which is what it is
+  for. The old August-September rows were dropped: campaigns 5 and 8 are paused, their
+  split tables no longer render, and Meta had since revised 28-29 Sep so those rows no
+  longer summed to `DAILY`. `ANAME` indexes are untouched, so re-adding history later
+  still maps correctly.
+- `SNAP_DAY` is `2026-12-29` and the snapshot stamp was updated in **all four** places
+  in `index.html` plus this file.
+
+### The part-day, measured
+
+Four campaigns were spending throughout this refresh, and 29 December moved between
+every pair of reads - **Rs 87 to Rs 116 per campaign** across roughly half an hour. The
+page excludes `SNAP_DAY` from the window total and every rate beside it, so no published
+figure depends on it; the residual between the lifetime and day-level reads is parked in
+the 29 December row on purpose.
 
 ## A rename can hide a creative swap — check the activity log
 
